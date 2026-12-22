@@ -490,8 +490,9 @@ export function getMouseReporting(): boolean {
 }
 
 /**
- * Whether to describe the TUI to terminals that support OSC 508, so that
- * screen readers get its controls instead of a grid of characters. Default true.
+ * Whether to describe the TUI to terminals that support OSC 508, which gives
+ * assistive technology such as screen readers access to a semantic tree
+ * representation of the UI instead of a grid of characters. Default true.
  */
 export function getSemanticTree(): boolean {
 	return getBooleanPreference('semanticTree');
