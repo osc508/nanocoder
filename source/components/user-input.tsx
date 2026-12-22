@@ -940,10 +940,6 @@ export default function UserInput({
 							<TextInput
 								ref={textInputRef}
 								label="Message"
-								isListOpen={
-									(commands.isOpen && commands.items.length > 0) ||
-									(isFileAutocompleteMode && mentions.completions.length > 0)
-								}
 								key={textInputKey}
 								value={input}
 								onChange={handleInputChange}

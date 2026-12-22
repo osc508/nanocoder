@@ -15,6 +15,7 @@ interface SemanticNode {
 	pos?: number;
 	size?: number;
 	actions?: string[];
+	active?: number;
 	children?: number[];
 }
 

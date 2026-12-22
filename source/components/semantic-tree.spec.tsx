@@ -67,8 +67,12 @@ test('a searchable selector has a field that filters the list', async t => {
 	);
 	t.teardown(tree.unmount);
 
-	await tree.setValue(tree.find('searchbox', 'Filter'), 'bet');
-	t.is(tree.find('searchbox').value, 'bet');
+	t.is(tree.focused()?.label, 'Filter');
+	t.is(tree.focused()?.active, tree.find('option', 'alpha').id);
+
+	await tree.setValue(tree.find('combobox', 'Filter'), 'bet');
+	t.is(tree.find('combobox').value, 'bet');
+	t.is(tree.focused()?.active, tree.find('option', 'beta').id);
 	t.deepEqual(
 		tree.findAll('option').map(option => option.label),
 		['beta'],

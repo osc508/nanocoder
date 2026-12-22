@@ -165,7 +165,24 @@ export function ModelSelectionList({
 			</Box>
 
 			{searchMode && (
-				<Box marginBottom={1}>
+				<Box
+					marginBottom={1}
+					aria-role="combobox"
+					aria-label="Search models"
+					aria-valuetext={searchQuery}
+					aria-state={{expanded: visibleModels.length > 0}}
+					accessibilityFocused
+					accessibilitySelection={{
+						anchor: searchQuery.length,
+						focus: searchQuery.length,
+					}}
+					accessibilityActions={{
+						setValue: value => {
+							setSearchQuery(value);
+							setSelectedIndex(0);
+						},
+					}}
+				>
 					<Text color={colors.primary}>
 						Search models: <Text bold>{searchQuery || '_'}</Text>
 					</Text>
@@ -194,7 +211,8 @@ export function ModelSelectionList({
 								aria-state={{checked: isSelected}}
 								aria-posinset={actualIndex + 1}
 								aria-setsize={filteredModels.length}
-								accessibilityFocused={isHighlighted}
+								accessibilityFocused={isHighlighted && !searchMode}
+								accessibilityActive={isHighlighted && searchMode}
 								accessibilityActions={{
 									click: () => onToggle(model.id),
 									focus: () => setSelectedIndex(actualIndex),

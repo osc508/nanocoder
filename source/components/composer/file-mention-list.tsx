@@ -44,6 +44,7 @@ export function FileMentionList({
 						key={file.path}
 						aria-role="option"
 						aria-state={{selected: isSelected}}
+						accessibilityActive={isSelected}
 						aria-posinset={visible.start + index + 1}
 						aria-setsize={completions.length}
 						accessibilityActions={onSelect && {click: () => onSelect(file)}}

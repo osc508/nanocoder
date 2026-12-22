@@ -40,6 +40,7 @@ export function CommandCompletionList({
 						key={`${completion.isCustom ? 'custom' : 'built-in'}-${completion.name}`}
 						aria-role="option"
 						aria-state={{selected: isSelected}}
+						accessibilityActive={isSelected}
 						aria-posinset={visible.start + index + 1}
 						aria-setsize={completions.length}
 						accessibilityActions={

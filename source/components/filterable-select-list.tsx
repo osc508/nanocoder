@@ -161,10 +161,13 @@ export function FilterableSelectList<TValue extends string = string>({
 		<Box flexDirection="column">
 			<Box
 				marginBottom={1}
-				aria-role="searchbox"
+				aria-role="combobox"
 				aria-label="Filter"
 				aria-placeholder="Type to filter…"
 				aria-valuetext={query}
+				aria-state={{expanded: visibleItems.length > 0}}
+				accessibilityFocused
+				accessibilitySelection={{anchor: query.length, focus: query.length}}
 				accessibilityActions={{
 					setValue: value => {
 						setQuery(value);
@@ -196,6 +199,7 @@ export function FilterableSelectList<TValue extends string = string>({
 								aria-role="option"
 								aria-label={item.label}
 								aria-state={{selected: isHighlighted}}
+								accessibilityActive={isHighlighted}
 								aria-posinset={actualIndex + 1}
 								aria-setsize={filteredItems.length}
 								accessibilityActions={{

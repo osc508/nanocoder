@@ -87,8 +87,6 @@ export type Props = {
 	 * field with one. It then renders a Box, so leave it out inside a <Text>.
 	 */
 	readonly label?: string;
-	/** A list this field filters has the user's attention, not the field. */
-	readonly isListOpen?: boolean;
 	/** Replaces the default paste handling (insert at the caret). */
 	readonly onPaste?: (payload: string) => void;
 };
@@ -126,7 +124,6 @@ const TextInput = forwardRef<TextInputHandle, Props>(function TextInput(
 		onEdgeArrow,
 		maxVisibleLines,
 		label,
-		isListOpen = false,
 		onPaste,
 	}: Props,
 	ref,
@@ -684,7 +681,7 @@ const TextInput = forwardRef<TextInputHandle, Props>(function TextInput(
 			aria-valuetext={mask ? undefined : originalValue}
 			aria-state={{multiline: maxVisibleLines !== undefined}}
 			accessibilityProtected={mask !== undefined}
-			accessibilityFocused={focus && !isListOpen}
+			accessibilityFocused={focus}
 			accessibilitySelection={
 				mask ? undefined : {anchor: cursorOffset, focus: cursorOffset}
 			}
