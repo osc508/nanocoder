@@ -49,6 +49,7 @@ import {
 	getPrivacyPreference,
 	updatePrivacyPreference,
 	getMouseReporting,
+	getSemanticTree,
 	updateAlternateScreen,
 	getAlternateScreen,
 	updateMouseReporting,
@@ -1630,6 +1631,21 @@ test.serial('full workflow: update and retrieve privacy preference', t => {
 // ============================================================================
 // Mouse Reporting Tests
 // ============================================================================
+
+test.serial('getSemanticTree is true unless turned off', t => {
+	const preferencesPath = getTestPreferencesPath();
+	if (existsSync(preferencesPath)) {
+		rmSync(preferencesPath, {force: true});
+	}
+	t.is(getSemanticTree(), true);
+
+	try {
+		savePreferences({semanticTree: false});
+		t.is(getSemanticTree(), false);
+	} finally {
+		rmSync(preferencesPath, {force: true});
+	}
+});
 
 test.serial('getMouseReporting returns true by default when not set', t => {
 	const preferencesPath = getTestPreferencesPath();

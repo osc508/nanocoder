@@ -204,6 +204,17 @@ test.serial('selectCurrent attaches a highlighted directory and closes the list'
 	t.false(s.mentions.isActive);
 });
 
+test.serial('select attaches an entry that is not highlighted', async t => {
+	inTempDir(t, ['zzone.ts', 'zztwo.ts']);
+	const s = setup('see @zz');
+	t.teardown(s.unmount);
+	await until(() => s.mentions.completions.length === 2);
+
+	const other = s.mentions.completions[1]!;
+	t.true(await s.mentions.select(other));
+	t.is(s.replaced[0]!.displayValue, `see [@${other.path}]`);
+});
+
 test.serial('selectCurrent does nothing while the list is closed', async t => {
 	const s = setup('plain text');
 	t.teardown(s.unmount);

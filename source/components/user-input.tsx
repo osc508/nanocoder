@@ -933,10 +933,17 @@ export default function UserInput({
 					) : (
 						<Box>
 							{input.length === 0 && (
-								<Text color={isBashMode ? colors.tool : textColor}>{'>'} </Text>
+								<Text aria-hidden color={isBashMode ? colors.tool : textColor}>
+									{'>'}{' '}
+								</Text>
 							)}
 							<TextInput
 								ref={textInputRef}
+								label="Message"
+								isListOpen={
+									(commands.isOpen && commands.items.length > 0) ||
+									(isFileAutocompleteMode && mentions.completions.length > 0)
+								}
 								key={textInputKey}
 								value={input}
 								onChange={handleInputChange}
@@ -968,12 +975,14 @@ export default function UserInput({
 						<CommandCompletionList
 							completions={commands.items}
 							selectedIndex={commands.selectedIndex}
+							onSelect={completion => commands.completeTo(completion.name)}
 						/>
 					)}
 					{isFileAutocompleteMode && mentions.completions.length > 0 && (
 						<FileMentionList
 							completions={mentions.completions}
 							selectedIndex={mentions.selectedIndex}
+							onSelect={completion => void mentions.select(completion)}
 						/>
 					)}
 					{queuedMessages.length > 0 && (

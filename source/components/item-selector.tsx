@@ -109,6 +109,8 @@ export function ItemSelector<TValue extends string = string>({
 			paddingX={2}
 			paddingY={1}
 			marginBottom={1}
+			aria-role="dialog"
+			accessibilityActions={{dismiss: onCancel}}
 		>
 			<Box flexDirection="column">
 				{searchable ? (

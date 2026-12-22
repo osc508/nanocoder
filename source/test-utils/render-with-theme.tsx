@@ -39,7 +39,7 @@ const testTitleShapeContext = {
 /**
  * Wrapper component that provides ThemeContext and TitleShapeContext for tests
  */
-function TestThemeProvider({
+export function TestThemeProvider({
 	children,
 	withUIState,
 }: {

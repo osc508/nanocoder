@@ -25,6 +25,7 @@ const runtimeModules = {
 		export function saveGlobalOnlyPreferences() { return true; }
 		export function getAlternateScreen() { return false; }
 		export function getMouseReporting() { return false; }
+		export function getSemanticTree() { return true; }
 		export function getKittyKeyboardMode() { return 'auto'; }
 		export function getMaxFps() { return process.env.CLI_TEST_MAX_FPS ? Number(process.env.CLI_TEST_MAX_FPS) : 30; }`,
 	'@/app/render-tui': `import {getCliDirectories} from '@/services/working-directories';

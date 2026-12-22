@@ -86,6 +86,7 @@ export function SettingsWebSearchPanel({
 					</Text>
 					<Box marginY={1} borderStyle="round" borderColor={colors.secondary}>
 						<TextInput
+							label="Brave Search API key"
 							value={inputValue}
 							onChange={setInputValue}
 							onSubmit={handleSave}

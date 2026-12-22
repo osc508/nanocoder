@@ -162,8 +162,11 @@ export default function ArchitectReviewPrompt({
 			{isReviseMode ? (
 				<Box flexDirection="column">
 					<Box>
-						<Text color={colors.secondary}>{'> '}</Text>
+						<Text aria-hidden color={colors.secondary}>
+							{'> '}
+						</Text>
 						<TextInput
+							label="Revision instructions"
 							value={reviseInstructions}
 							onChange={setReviseInstructions}
 							onSubmit={handleReviseSubmit}

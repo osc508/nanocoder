@@ -260,6 +260,16 @@ export const ChatHistory = React.memo(function ChatHistory({
 			)}
 			<Box
 				ref={viewportRef}
+				aria-role="log"
+				aria-label="Conversation"
+				accessibilityActions={
+					scrollActive
+						? {
+								scrollUp: () => scrollBy(1, true),
+								scrollDown: () => scrollBy(-1, true),
+							}
+						: undefined
+				}
 				flexGrow={1}
 				flexBasis={0}
 				flexDirection="column"

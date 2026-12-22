@@ -182,18 +182,33 @@ export function ModelSelectionList({
 						const actualIndex = scrollStart + index;
 						const isHighlighted = actualIndex === highlightedIndex;
 						const isSelected = selectedIds.has(model.id);
+						const name =
+							model.name === model.id
+								? model.id
+								: `${model.name} — ${model.id}`;
 						return (
-							<Text
+							<Box
 								key={model.id}
-								wrap="truncate-end"
-								color={isHighlighted ? colors.primary : colors.text}
-								bold={isHighlighted}
+								aria-role="checkbox"
+								aria-label={name}
+								aria-state={{checked: isSelected}}
+								aria-posinset={actualIndex + 1}
+								aria-setsize={filteredModels.length}
+								accessibilityFocused={isHighlighted}
+								accessibilityActions={{
+									click: () => onToggle(model.id),
+									focus: () => setSelectedIndex(actualIndex),
+								}}
 							>
-								{isHighlighted ? '❯' : ' '} {isSelected ? '[✓]' : '[ ]'}{' '}
-								{model.name === model.id
-									? model.id
-									: `${model.name} — ${model.id}`}
-							</Text>
+								<Text
+									wrap="truncate-end"
+									color={isHighlighted ? colors.primary : colors.text}
+									bold={isHighlighted}
+								>
+									{isHighlighted ? '❯' : ' '} {isSelected ? '[✓]' : '[ ]'}{' '}
+									{name}
+								</Text>
+							</Box>
 						);
 					})
 				)}

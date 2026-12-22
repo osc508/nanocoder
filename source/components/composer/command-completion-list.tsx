@@ -10,9 +10,12 @@ const MAX_COMMAND_COMPLETION_ROWS = 10;
 export function CommandCompletionList({
 	completions,
 	selectedIndex,
+	onSelect,
 }: {
 	completions: Completion[];
 	selectedIndex: number;
+	/** Complete to this entry, as Enter does for the highlighted one. */
+	onSelect?: (completion: Completion) => void;
 }) {
 	const {colors} = useTheme();
 	const visible = useMemo(
@@ -21,24 +24,41 @@ export function CommandCompletionList({
 		[completions, selectedIndex],
 	);
 	return (
-		<Box flexDirection="column" marginTop={1}>
-			<Text color={colors.secondary}>Available commands:</Text>
+		<Box
+			flexDirection="column"
+			marginTop={1}
+			aria-role="listbox"
+			aria-label="Available commands"
+		>
+			<Text color={colors.secondary} aria-hidden>
+				Available commands:
+			</Text>
 			{visible.items.map((completion, index) => {
 				const isSelected = visible.start + index === selectedIndex;
 				return (
-					<Text
+					<Box
 						key={`${completion.isCustom ? 'custom' : 'built-in'}-${completion.name}`}
-						color={
-							isSelected
-								? colors.info
-								: completion.isCustom
-									? colors.info
-									: colors.primary
+						aria-role="option"
+						aria-state={{selected: isSelected}}
+						aria-posinset={visible.start + index + 1}
+						aria-setsize={completions.length}
+						accessibilityActions={
+							onSelect && {click: () => onSelect(completion)}
 						}
-						bold={isSelected}
 					>
-						{isSelected ? '▸ ' : '  '}/{completion.name}
-					</Text>
+						<Text
+							color={
+								isSelected
+									? colors.info
+									: completion.isCustom
+										? colors.info
+										: colors.primary
+							}
+							bold={isSelected}
+						>
+							{isSelected ? '▸ ' : '  '}/{completion.name}
+						</Text>
+					</Box>
 				);
 			})}
 			{completions.length > MAX_COMMAND_COMPLETION_ROWS && (

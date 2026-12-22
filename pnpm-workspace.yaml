@@ -7,6 +7,10 @@ blockExoticSubdeps: true
 trustPolicy: no-downgrade
 
 overrides:
+  # The OSC 508 proof of concept, next to this checkout. Everything has to use
+  # the same Ink.
+  ink: "file:../ink-osc508"
+  osc508: "link:../typescript"
   tmp: ">=0.2.6"
   # Security floors for transitive dependencies, each kept within the major
   # its parents already allow (pnpm update cannot move these on its own).

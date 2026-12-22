@@ -1283,6 +1283,7 @@ async function main(): Promise<void> {
 			getKittyKeyboardMode,
 			getMouseReporting,
 			getMaxFps,
+			getSemanticTree,
 		} = await import('@/config/preferences');
 		const altScreenAllowed =
 			!args.includes('--no-alt-screen') &&
@@ -1469,6 +1470,9 @@ async function main(): Promise<void> {
 				// transport, and 'disabled' writes no protocol bytes at
 				// all (the kittyKeyboardMode preference).
 				kittyKeyboard: {mode: kittyMode},
+				// Describe the TUI to terminals that support OSC 508, for
+				// screen readers and agents (the semanticTree preference).
+				osc508: getSemanticTree() && {name: 'nanocoder'},
 				...(inkStdin ? {stdin: inkStdin} : {}),
 				maxFps: getMaxFps(),
 			},

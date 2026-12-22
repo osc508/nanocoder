@@ -45,6 +45,8 @@ export function TitledBox({
 			flexDirection="column"
 			width={width}
 			marginBottom={marginBottom}
+			aria-role="group"
+			aria-label={title}
 			{...boxProps}
 		>
 			{/* Title row with stylized shape */}
@@ -56,6 +58,7 @@ export function TitledBox({
 				icon={icon}
 				reversePowerline={reversePowerline}
 				width={width}
+				aria-hidden
 			/>
 
 			{/* Content box with border */}
@@ -89,6 +92,7 @@ export function TitledBoxWithPreferences({
 	paddingY,
 	flexDirection,
 	marginBottom,
+	...boxProps
 }: TitledBoxProps) {
 	// Get the user's preferred title shape from context
 	const {currentTitleShape} = useTitleShape();
@@ -109,6 +113,7 @@ export function TitledBoxWithPreferences({
 			paddingY={paddingY}
 			flexDirection={flexDirection}
 			marginBottom={marginBottom}
+			{...boxProps}
 		/>
 	);
 }

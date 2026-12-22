@@ -159,7 +159,19 @@ export function FilterableSelectList<TValue extends string = string>({
 
 	return (
 		<Box flexDirection="column">
-			<Box marginBottom={1}>
+			<Box
+				marginBottom={1}
+				aria-role="searchbox"
+				aria-label="Filter"
+				aria-placeholder="Type to filter…"
+				aria-valuetext={query}
+				accessibilityActions={{
+					setValue: value => {
+						setQuery(value);
+						setHighlightedIndex(0);
+					},
+				}}
+			>
 				<Text color={colors.primary}>
 					{query ? (
 						<>
@@ -174,19 +186,33 @@ export function FilterableSelectList<TValue extends string = string>({
 			{visibleItems.length === 0 ? (
 				<Text color={colors.secondary}>No matches for "{query}"</Text>
 			) : (
-				visibleItems.map((item, index) => {
-					const actualIndex = scrollStart + index;
-					const isHighlighted = actualIndex === safeHighlighted;
-					return (
-						<Text
-							key={item.value}
-							color={isHighlighted ? colors.primary : colors.text}
-							bold={isHighlighted}
-						>
-							{isHighlighted ? '❯' : ' '} {item.label}
-						</Text>
-					);
-				})
+				<Box flexDirection="column" aria-role="listbox" aria-label="Results">
+					{visibleItems.map((item, index) => {
+						const actualIndex = scrollStart + index;
+						const isHighlighted = actualIndex === safeHighlighted;
+						return (
+							<Box
+								key={item.value}
+								aria-role="option"
+								aria-label={item.label}
+								aria-state={{selected: isHighlighted}}
+								aria-posinset={actualIndex + 1}
+								aria-setsize={filteredItems.length}
+								accessibilityActions={{
+									click: () => onSelect(item.value),
+									focus: () => setHighlightedIndex(actualIndex),
+								}}
+							>
+								<Text
+									color={isHighlighted ? colors.primary : colors.text}
+									bold={isHighlighted}
+								>
+									{isHighlighted ? '❯' : ' '} {item.label}
+								</Text>
+							</Box>
+						);
+					})}
+				</Box>
 			)}
 		</Box>
 	);

@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import {Text, useInput} from 'ink';
+import {Box, Text, useInput} from 'ink';
 import {
 	forwardRef,
 	useEffect,
@@ -82,6 +82,13 @@ export type Props = {
 	 * view, instead of letting the box grow past the terminal.
 	 */
 	readonly maxVisibleLines?: number;
+	/**
+	 * Names the field for screen readers and agents, which only see it as a
+	 * field with one. It then renders a Box, so leave it out inside a <Text>.
+	 */
+	readonly label?: string;
+	/** A list this field filters has the user's attention, not the field. */
+	readonly isListOpen?: boolean;
 	/** Replaces the default paste handling (insert at the caret). */
 	readonly onPaste?: (payload: string) => void;
 };
@@ -118,6 +125,8 @@ const TextInput = forwardRef<TextInputHandle, Props>(function TextInput(
 		handleEnter = true,
 		onEdgeArrow,
 		maxVisibleLines,
+		label,
+		isListOpen = false,
 		onPaste,
 	}: Props,
 	ref,
@@ -645,7 +654,54 @@ const TextInput = forwardRef<TextInputHandle, Props>(function TextInput(
 			).join('\n')
 		: displayValue;
 
-	return <Text>{visibleValue}</Text>;
+	// What typing the whole value would do, for assistive technology and agents.
+	const replaceValue = (next: string) => {
+		cursorOffsetRef.current = next.length;
+		setState({cursorOffset: next.length, cursorWidth: 0});
+		if (next !== originalValueRef.current) {
+			originalValueRef.current = next;
+			recordEmit(next);
+			onChange(next);
+		}
+	};
+
+	const moveCaret = (offset: number) => {
+		const next = snapToCharBoundary(originalValueRef.current, offset);
+		cursorOffsetRef.current = next;
+		setState({cursorOffset: next, cursorWidth: 0});
+	};
+
+	const field = <Text>{visibleValue}</Text>;
+	if (label === undefined) {
+		return field;
+	}
+
+	return (
+		<Box
+			aria-role="textbox"
+			aria-label={label}
+			aria-placeholder={placeholder || undefined}
+			aria-valuetext={mask ? undefined : originalValue}
+			aria-state={{multiline: maxVisibleLines !== undefined}}
+			accessibilityProtected={mask !== undefined}
+			accessibilityFocused={focus && !isListOpen}
+			accessibilitySelection={
+				mask ? undefined : {anchor: cursorOffset, focus: cursorOffset}
+			}
+			accessibilityActions={
+				focus
+					? {
+							setValue: replaceValue,
+							setSelection: mask
+								? undefined
+								: selection => moveCaret(selection.focus),
+						}
+					: undefined
+			}
+		>
+			{field}
+		</Box>
+	);
 });
 
 export default TextInput;

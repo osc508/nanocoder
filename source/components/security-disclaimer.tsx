@@ -64,6 +64,7 @@ export default function SecurityDisclaimer({
 		<Box flexDirection="column" padding={1}>
 			<TitledBoxWithPreferences
 				title="Security Warning"
+				aria-role="alertdialog"
 				width={boxWidth}
 				borderColor={colors.error}
 				paddingX={2}

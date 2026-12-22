@@ -234,6 +234,8 @@ export default function ToolConfirmation({
 	return (
 		<TitledBoxWithPreferences
 			title="Tool Approval"
+			aria-role="alertdialog"
+			accessibilityActions={{dismiss: () => answerOnce(onCancel)}}
 			width={boxWidth}
 			borderColor={colors.tool}
 			paddingX={2}

@@ -354,7 +354,7 @@ export const StatusBar = React.memo(
 		})();
 
 		return (
-			<Box>
+			<Box aria-role="status">
 				<Text
 					color={
 						developmentMode === 'normal'
