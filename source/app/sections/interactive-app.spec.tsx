@@ -148,6 +148,7 @@ function makeProps(o: Overrides = {}) {
 		chatHandler: {
 			isGenerating: o.isGenerating ?? false,
 			streamingContent: o.streamingContent ?? '',
+			latestReply: null,
 		},
 		modeHandlers: {
 			handleExplorerCancel: noop,

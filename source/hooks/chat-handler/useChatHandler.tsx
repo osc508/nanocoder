@@ -237,6 +237,9 @@ export function useChatHandler({
 
 	// State for streaming message content
 	const [streamingContent, setStreamingContent] = React.useState<string>('');
+	const [latestReply, setLatestReply] = React.useState<{text: string} | null>(
+		null,
+	);
 	const [isGenerating, setIsGenerating] = React.useState<boolean>(false);
 	const [streamingReasoning, setStreamingReasoning] =
 		React.useState<string>('');
@@ -310,6 +313,7 @@ export function useChatHandler({
 					setIsGenerating,
 					setStreamingReasoning,
 					setStreamingContent,
+					onReply: setLatestReply,
 					setTokenCount,
 					setMessages,
 					addToChatQueue,
@@ -688,6 +692,7 @@ export function useChatHandler({
 		isGenerating,
 		streamingReasoning,
 		streamingContent,
+		latestReply,
 		tokenCount,
 	};
 }

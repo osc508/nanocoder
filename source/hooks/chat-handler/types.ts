@@ -87,5 +87,7 @@ export interface ChatHandlerReturn {
 	isGenerating: boolean;
 	streamingReasoning: string;
 	streamingContent: string;
+	/** The last finished reply, a new object each time. */
+	latestReply: {text: string} | null;
 	tokenCount: number;
 }

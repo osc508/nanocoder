@@ -398,10 +398,14 @@ export const StatusBar = React.memo(
 						<Text color={colors.info}>{jobsLabel}</Text>
 					</>
 				)}
+				{/* Hidden from screen readers, which would say the whole bar each
+				    time this comes and goes, over the reply. */}
 				{showSaving && (
 					<>
-						<Text color={colors.secondary}> · </Text>
-						<Text color={colors.info} italic>
+						<Text color={colors.secondary} aria-hidden>
+							{' · '}
+						</Text>
+						<Text color={colors.info} italic aria-hidden>
 							saving
 						</Text>
 					</>

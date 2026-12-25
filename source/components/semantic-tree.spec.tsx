@@ -4,10 +4,13 @@ import {ItemSelector} from '@/components/item-selector';
 import QuestionPrompt from '@/components/question-prompt';
 import TextInput from '@/components/text-input';
 import {CommandCompletionList} from '@/components/composer/command-completion-list';
+import {ReplyAnnouncement} from '@/components/reply-announcement';
+import {StatusBar} from '@/components/status-bar';
 import {FileMentionList} from '@/components/composer/file-mention-list';
 import type {MentionCompletion} from '@/components/composer/useFileMentions';
 import UserInput from '@/components/user-input';
 import UserMessage from '@/components/user-message';
+import {themes} from '@/config/themes';
 import {renderSemanticTree} from '@/test-utils/render-semantic-tree';
 import {ModelSelectionList} from '@/wizards/steps/model-selection-list';
 
@@ -284,4 +287,50 @@ test('a message is a group named after who wrote it', async t => {
 	t.truthy(tree.find('group', 'You'));
 	t.truthy(tree.find('text', 'Hello there'));
 	t.false(tree.findAll('text').some(text => text.label === 'You:'));
+});
+
+test('a finished reply is said once, without its Markdown', async t => {
+	let reply: (text: string) => void = () => {};
+	function Replies() {
+		const [latest, setLatest] = useState<{text: string} | null>(null);
+		reply = text => setLatest({text});
+		return (
+			<>
+				<KeepListening />
+				<ReplyAnnouncement reply={latest} />
+			</>
+		);
+	}
+	const tree = await renderSemanticTree(<Replies />);
+	t.teardown(tree.unmount);
+
+	t.is(tree.findAll('status').length, 0);
+	for (let i = 0; i < 2; i++) {
+		reply('Hello from the **pretend** model.\n\n- one\n- two');
+		await tree.send('');
+		t.regex(
+			tree.find('status').value ?? '',
+			/^Hello from the pretend model\.\s+• one\s+• two$/,
+		);
+		await new Promise(resolve => setTimeout(resolve, 2200));
+		t.is(tree.findAll('status').length, 0);
+	}
+});
+
+test('saving the session is left out of what the status bar says', async t => {
+	const tree = await renderSemanticTree(
+		<>
+			<KeepListening />
+			<StatusBar
+				developmentMode="normal"
+				colors={themes['tokyo-night'].colors}
+				contextPercentUsed={null}
+				isSaving
+			/>
+		</>,
+	);
+	t.teardown(tree.unmount);
+
+	t.regex(tree.find('status').value ?? '', /normal mode on/);
+	t.notRegex(tree.find('status').value ?? '', /saving/);
 });
