@@ -53,6 +53,9 @@ export function FilterableSelectList<TValue extends string = string>({
 	const [highlightedIndex, setHighlightedIndex] = useState(
 		initialSelectedValue === undefined ? 0 : Math.max(0, initialIndex),
 	);
+	// The user went to the highlighted row, so it has the semantic focus until they
+	// are back at the filter: VoiceOver only leaves a row when the focus does.
+	const [isRowVisited, setIsRowVisited] = useState(false);
 
 	const filteredItems = useMemo(() => {
 		if (!query) return items;
@@ -83,6 +86,7 @@ export function FilterableSelectList<TValue extends string = string>({
 	);
 
 	usePaste(text => {
+		setIsRowVisited(false);
 		setQuery(prev => prev + text.replace(/\s+/g, ' ').trim());
 		setHighlightedIndex(0);
 	});
@@ -93,26 +97,32 @@ export function FilterableSelectList<TValue extends string = string>({
 			return;
 		}
 		if (key.upArrow) {
+			setIsRowVisited(true);
 			setHighlightedIndex(prev => Math.max(0, prev - 1));
 			return;
 		}
 		if (key.downArrow) {
+			setIsRowVisited(true);
 			setHighlightedIndex(prev => Math.min(maxIndex, prev + 1));
 			return;
 		}
 		if (key.home) {
+			setIsRowVisited(true);
 			setHighlightedIndex(0);
 			return;
 		}
 		if (key.end) {
+			setIsRowVisited(true);
 			setHighlightedIndex(maxIndex);
 			return;
 		}
 		if (key.pageUp) {
+			setIsRowVisited(true);
 			setHighlightedIndex(prev => Math.max(0, prev - effectiveVisibleCount));
 			return;
 		}
 		if (key.pageDown) {
+			setIsRowVisited(true);
 			setHighlightedIndex(prev =>
 				Math.min(maxIndex, prev + effectiveVisibleCount),
 			);
@@ -135,7 +145,12 @@ export function FilterableSelectList<TValue extends string = string>({
 			if (item) onSelect(item.value);
 			return;
 		}
+		if (key.leftArrow || key.rightArrow) {
+			setIsRowVisited(false);
+			return;
+		}
 		if (key.backspace || key.delete) {
+			setIsRowVisited(false);
 			setQuery(prev => prev.slice(0, -1));
 			setHighlightedIndex(0);
 			return;
@@ -152,6 +167,7 @@ export function FilterableSelectList<TValue extends string = string>({
 			!key.backspace &&
 			!key.delete
 		) {
+			setIsRowVisited(false);
 			setQuery(prev => prev + input);
 			setHighlightedIndex(0);
 		}
@@ -166,10 +182,11 @@ export function FilterableSelectList<TValue extends string = string>({
 				aria-placeholder="Type to filter…"
 				aria-valuetext={query}
 				aria-state={{expanded: visibleItems.length > 0}}
-				accessibilityFocused
+				accessibilityFocused={!isRowVisited}
 				accessibilitySelection={{anchor: query.length, focus: query.length}}
 				accessibilityActions={{
 					setValue: value => {
+						setIsRowVisited(false);
 						setQuery(value);
 						setHighlightedIndex(0);
 					},
@@ -199,12 +216,16 @@ export function FilterableSelectList<TValue extends string = string>({
 								aria-role="option"
 								aria-label={item.label}
 								aria-state={{selected: isHighlighted}}
+								accessibilityFocused={isHighlighted && isRowVisited}
 								accessibilityActive={isHighlighted}
 								aria-posinset={actualIndex + 1}
 								aria-setsize={filteredItems.length}
 								accessibilityActions={{
 									click: () => onSelect(item.value),
-									focus: () => setHighlightedIndex(actualIndex),
+									focus: () => {
+										setIsRowVisited(true);
+										setHighlightedIndex(actualIndex);
+									},
 								}}
 							>
 								<Text

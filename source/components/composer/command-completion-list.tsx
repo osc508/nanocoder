@@ -10,10 +10,13 @@ const MAX_COMMAND_COMPLETION_ROWS = 10;
 export function CommandCompletionList({
 	completions,
 	selectedIndex,
+	isVisited = false,
 	onSelect,
 }: {
 	completions: Completion[];
 	selectedIndex: number;
+	/** The user went to the highlighted entry, so it has the semantic focus. */
+	isVisited?: boolean;
 	/** Complete to this entry, as Enter does for the highlighted one. */
 	onSelect?: (completion: Completion) => void;
 }) {
@@ -41,6 +44,7 @@ export function CommandCompletionList({
 						aria-role="option"
 						aria-state={{selected: isSelected}}
 						accessibilityActive={isSelected}
+						accessibilityFocused={isSelected && isVisited}
 						aria-posinset={visible.start + index + 1}
 						aria-setsize={completions.length}
 						accessibilityActions={

@@ -6,6 +6,7 @@ import TextInput from '@/components/text-input';
 import {CommandCompletionList} from '@/components/composer/command-completion-list';
 import {FileMentionList} from '@/components/composer/file-mention-list';
 import type {MentionCompletion} from '@/components/composer/useFileMentions';
+import UserInput from '@/components/user-input';
 import UserMessage from '@/components/user-message';
 import {renderSemanticTree} from '@/test-utils/render-semantic-tree';
 import {ModelSelectionList} from '@/wizards/steps/model-selection-list';
@@ -77,6 +78,89 @@ test('a searchable selector has a field that filters the list', async t => {
 		tree.findAll('option').map(option => option.label),
 		['beta'],
 	);
+});
+
+const DOWN = '\u001B[B';
+const LEFT = '\u001B[D';
+
+test('the focus follows the user from the filter to a row and back', async t => {
+	const tree = await renderSemanticTree(
+		<ItemSelector
+			title="Pick a model"
+			items={items}
+			searchable
+			onSelect={() => {}}
+			onCancel={() => {}}
+		/>,
+	);
+	t.teardown(tree.unmount);
+
+	await tree.send(DOWN);
+	t.is(tree.focused()?.label, 'beta');
+	await tree.send(LEFT);
+	t.is(tree.focused()?.label, 'Filter');
+	t.is(tree.focused()?.active, tree.find('option', 'beta').id);
+	await tree.send(DOWN);
+	t.is(tree.focused()?.label, 'gamma');
+	await tree.send(DOWN);
+	t.is(tree.focused()?.label, 'gamma');
+	await tree.send('a');
+	t.is(tree.focused()?.label, 'Filter');
+	await tree.act(tree.find('option', 'gamma'), 'focus');
+	t.is(tree.focused()?.label, 'gamma');
+	await tree.setValue(tree.find('combobox', 'Filter'), 'bet');
+	t.is(tree.focused()?.label, 'Filter');
+});
+
+test('the focus follows the user from the prompt to a command and back', async t => {
+	const tree = await renderSemanticTree(
+		<UserInput forceFocus={true} customCommands={['zzalpha', 'zzbeta']} />,
+	);
+	t.teardown(tree.unmount);
+
+	await tree.send('/zz');
+	t.is(tree.focused()?.label, 'Message');
+	const [first, second] = tree.findAll('option');
+	t.is(tree.focused()?.active, first?.id);
+	await tree.send(DOWN);
+	t.is(tree.focused()?.id, second?.id);
+	await tree.send(LEFT);
+	t.is(tree.focused()?.label, 'Message');
+	t.is(tree.focused()?.active, second?.id);
+	await tree.send(DOWN);
+	t.is(tree.focused()?.role, 'option');
+	await tree.send('b');
+	t.is(tree.focused()?.label, 'Message');
+});
+
+test('the focus follows the user from the model search to a model and back', async t => {
+	const tree = await renderSemanticTree(
+		<ModelSelectionList
+			title="Models"
+			models={[
+				{id: 'one', name: 'one'},
+				{id: 'two', name: 'two'},
+			]}
+			selectedIds={new Set()}
+			error={null}
+			isNarrow={false}
+			onToggle={() => {}}
+			onSelectAll={() => {}}
+			onDone={() => {}}
+			onManualEntry={() => {}}
+			onBack={() => {}}
+		/>,
+	);
+	t.teardown(tree.unmount);
+
+	await tree.send('/');
+	await tree.send('o');
+	t.is(tree.focused()?.label, 'Search models');
+	await tree.send(DOWN);
+	t.is(tree.focused()?.label, 'two');
+	await tree.send(LEFT);
+	t.is(tree.focused()?.label, 'Search models');
+	t.is(tree.focused()?.active, tree.find('checkbox', 'two').id);
 });
 
 test('a text field has its text, and takes new text', async t => {

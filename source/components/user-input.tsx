@@ -395,6 +395,14 @@ export default function UserInput({
 		onInputReplaced: remountTextInput,
 	});
 
+	// The input at which the user went to a completion with Up or Down. That
+	// completion has the semantic focus until the input changes or they press
+	// another key, because VoiceOver only leaves a completion when the focus does.
+	const [visitedForInput, setVisitedForInput] = useState<string | null>(null);
+	const isCompletionVisited = visitedForInput === input;
+	const visitCompletion = () =>
+		setVisitedForInput(currentStateRef.current.displayValue);
+
 	// Helper functions
 
 	// Handle form submission
@@ -621,6 +629,9 @@ export default function UserInput({
 	}, [currentState.displayValue, updateMentionWarning]);
 
 	useInput((inputChar, key) => {
+		// Up and Down set it again below if they go to a completion.
+		setVisitedForInput(null);
+
 		// Ink's App resets the active focus id on every Escape, and TextInput only
 		// accepts keys while focused. Every Escape that leaves the composer on
 		// screen (dismissing a suggestion, closing the legend or a menu, arming
@@ -825,10 +836,12 @@ export default function UserInput({
 			if (getVisualLineSegments(input, inputWrapWidth).length > 1) return;
 			// File autocomplete navigation takes priority
 			if (mentions.moveSelection('up')) {
+				visitCompletion();
 				return;
 			}
 			// Command completion navigation takes priority over history
 			if (commands.moveSelection('up')) {
+				visitCompletion();
 				return;
 			}
 			if (queue.navigate('up')) {
@@ -844,10 +857,12 @@ export default function UserInput({
 			if (getVisualLineSegments(input, inputWrapWidth).length > 1) return;
 			// File autocomplete navigation takes priority
 			if (mentions.moveSelection('down')) {
+				visitCompletion();
 				return;
 			}
 			// Command completion navigation takes priority over history
 			if (commands.moveSelection('down')) {
+				visitCompletion();
 				return;
 			}
 			if (queue.navigate('down')) {
@@ -971,6 +986,7 @@ export default function UserInput({
 						<CommandCompletionList
 							completions={commands.items}
 							selectedIndex={commands.selectedIndex}
+							isVisited={isCompletionVisited}
 							onSelect={completion => commands.completeTo(completion.name)}
 						/>
 					)}
@@ -978,6 +994,7 @@ export default function UserInput({
 						<FileMentionList
 							completions={mentions.completions}
 							selectedIndex={mentions.selectedIndex}
+							isVisited={isCompletionVisited}
 							onSelect={completion => void mentions.select(completion)}
 						/>
 					)}

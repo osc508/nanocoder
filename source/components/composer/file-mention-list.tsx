@@ -13,10 +13,13 @@ const MAX_FILE_COMPLETION_ROWS = 5;
 export function FileMentionList({
 	completions,
 	selectedIndex,
+	isVisited = false,
 	onSelect,
 }: {
 	completions: MentionCompletion[];
 	selectedIndex: number;
+	/** The user went to the highlighted entry, so it has the semantic focus. */
+	isVisited?: boolean;
 	/** Attach this entry, as Tab does for the highlighted one. */
 	onSelect?: (completion: MentionCompletion) => void;
 }) {
@@ -45,6 +48,7 @@ export function FileMentionList({
 						aria-role="option"
 						aria-state={{selected: isSelected}}
 						accessibilityActive={isSelected}
+						accessibilityFocused={isSelected && isVisited}
 						aria-posinset={visible.start + index + 1}
 						aria-setsize={completions.length}
 						accessibilityActions={onSelect && {click: () => onSelect(file)}}
