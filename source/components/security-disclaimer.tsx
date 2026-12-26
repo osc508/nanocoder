@@ -60,11 +60,22 @@ export default function SecurityDisclaimer({
 		}
 	};
 
+	// Screen readers say the description when the dialog opens. Without it, some
+	// say no more than the title and "Yes, proceed".
+	const question = [
+		recheck && `This folder ${untrustedReason(recheck)}.`,
+		'Do you trust the files in this folder?',
+		directory,
+	]
+		.filter(Boolean)
+		.join(' ');
+
 	return (
 		<Box flexDirection="column" padding={1}>
 			<TitledBoxWithPreferences
 				title="Security Warning"
 				aria-role="alertdialog"
+				aria-description={question}
 				width={boxWidth}
 				borderColor={colors.error}
 				paddingX={2}
@@ -72,15 +83,16 @@ export default function SecurityDisclaimer({
 				flexDirection="column"
 				marginBottom={1}
 			>
+				{/* The dialog's description says these, so that they aren't read twice. */}
 				{recheck ? (
-					<Text color={colors.warning}>
+					<Text color={colors.warning} aria-hidden>
 						This folder {untrustedReason(recheck)}.
 					</Text>
 				) : null}
-				<Text bold color={colors.warning}>
+				<Text bold color={colors.warning} aria-hidden>
 					Do you trust the files in this folder?
 				</Text>
-				<Text>{directory}</Text>
+				<Text aria-hidden>{directory}</Text>
 				<Box marginTop={1}>
 					<Text>
 						Nanocoder may read, write, or execute files contained in this

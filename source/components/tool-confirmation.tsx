@@ -33,6 +33,18 @@ interface ConfirmationOption {
 	value: boolean;
 }
 
+/** The shell command that a call would run, if it's that kind of call. */
+function commandOf(toolCall: ToolCall): string {
+	try {
+		const {command} = parseToolArguments<{command?: unknown}>(
+			toolCall.function.arguments,
+		);
+		return typeof command === 'string' ? command : '';
+	} catch {
+		return '';
+	}
+}
+
 export default function ToolConfirmation({
 	toolCall,
 	onConfirm,
@@ -227,6 +239,18 @@ export default function ToolConfirmation({
 		{label: '✗ No, cancel execution', value: false},
 	];
 
+	const question = `Do you want to execute ${
+		mcpInfo.isMCPTool
+			? `MCP tool "${toolCall.function.name}" from server "${mcpInfo.serverName}"`
+			: `tool "${toolCall.function.name}"`
+	}?`;
+	// What screen readers say when the prompt opens. Without it, some say no
+	// more than the title and "Yes", and not what would be run.
+	const command = commandOf(toolCall);
+	const description = [question, command && `Command: ${command}`, reason]
+		.filter(Boolean)
+		.join(' ');
+
 	const handleSelect = (item: ConfirmationOption) => {
 		answerOnce(() => onConfirm(item.value));
 	};
@@ -235,6 +259,7 @@ export default function ToolConfirmation({
 		<TitledBoxWithPreferences
 			title="Tool Approval"
 			aria-role="alertdialog"
+			aria-description={isChecking ? undefined : description}
 			accessibilityActions={{dismiss: () => answerOnce(onCancel)}}
 			width={boxWidth}
 			borderColor={colors.tool}
@@ -290,17 +315,15 @@ export default function ToolConfirmation({
 					<>
 						{reason !== undefined && (
 							<Box marginBottom={1}>
-								<Text color={colors.warning}>{`⚠ ${reason}`}</Text>
+								<Text color={colors.warning} aria-hidden>
+									{`⚠ ${reason}`}
+								</Text>
 							</Box>
 						)}
 
 						<Box marginBottom={1}>
-							<Text color={colors.tool}>
-								{`Do you want to execute ${
-									mcpInfo.isMCPTool
-										? `MCP tool "${toolCall.function.name}" from server "${mcpInfo.serverName}"`
-										: `tool "${toolCall.function.name}"`
-								}?`}
+							<Text color={colors.tool} aria-hidden>
+								{question}
 							</Text>
 						</Box>
 

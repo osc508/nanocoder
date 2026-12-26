@@ -771,7 +771,7 @@ export function InteractiveApp({
 
 					{/* Outside ChatInput so it shows over modals and prompts too. */}
 					{exitHintShown && (
-						<Box marginLeft={fullscreen ? 2 : 1}>
+						<Box marginLeft={fullscreen ? 2 : 1} aria-role="status">
 							<Text color={colors.secondary}>Press Ctrl+C again to exit</Text>
 						</Box>
 					)}

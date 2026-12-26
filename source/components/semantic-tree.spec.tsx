@@ -6,6 +6,8 @@ import TextInput from '@/components/text-input';
 import {CommandCompletionList} from '@/components/composer/command-completion-list';
 import {ReplyAnnouncement} from '@/components/reply-announcement';
 import {StatusBar} from '@/components/status-bar';
+import SecurityDisclaimer from '@/components/security-disclaimer';
+import ToolConfirmation from '@/components/tool-confirmation';
 import {FileMentionList} from '@/components/composer/file-mention-list';
 import type {MentionCompletion} from '@/components/composer/useFileMentions';
 import UserInput from '@/components/user-input';
@@ -333,4 +335,73 @@ test('saving the session is left out of what the status bar says', async t => {
 
 	t.regex(tree.find('status').value ?? '', /normal mode on/);
 	t.notRegex(tree.find('status').value ?? '', /saving/);
+});
+
+test('the status bar is silent at first, and then says only what changed', async t => {
+	let setMode: (mode: 'normal' | 'plan') => void = () => {};
+	function Bar() {
+		const [mode, set] = useState<'normal' | 'plan'>('normal');
+		setMode = set;
+		return (
+			<>
+				<KeepListening />
+				<StatusBar
+					developmentMode={mode}
+					colors={themes['tokyo-night'].colors}
+					contextPercentUsed={12}
+				/>
+			</>
+		);
+	}
+	const tree = await renderSemanticTree(<Bar />);
+	t.teardown(tree.unmount);
+	const said = () =>
+		tree.findAll('status').filter(node => node.live !== 'off');
+
+	t.is(said().length, 0);
+	setMode('plan');
+	await tree.send('');
+	t.is(said().length, 1);
+	t.regex(said()[0]?.value ?? '', /^plan mode on$/);
+	await new Promise(resolve => setTimeout(resolve, 2200));
+	t.is(said().length, 0);
+});
+
+test('the trust dialog is described by its question', async t => {
+	const tree = await renderSemanticTree(
+		<SecurityDisclaimer
+			directory="/tmp/some-project"
+			onConfirm={() => {}}
+			onExit={() => {}}
+		/>,
+	);
+	t.teardown(tree.unmount);
+
+	t.is(
+		tree.find('alertdialog', 'Security Warning').description,
+		'Do you trust the files in this folder? /tmp/some-project',
+	);
+	t.false(
+		tree.findAll('text').some(text => /Do you trust/.test(text.label ?? '')),
+	);
+});
+
+test('the tool approval dialog is described by its question and command', async t => {
+	const tree = await renderSemanticTree(
+		<ToolConfirmation
+			toolCall={{
+				id: '1',
+				function: {name: 'execute_bash', arguments: {command: 'rm notes.txt'}},
+			}}
+			onConfirm={() => {}}
+			onCancel={() => {}}
+		/>,
+	);
+	t.teardown(tree.unmount);
+	await tree.send('');
+
+	t.is(
+		tree.find('alertdialog', 'Tool Approval').description,
+		'Do you want to execute tool "execute_bash"? Command: rm notes.txt',
+	);
 });

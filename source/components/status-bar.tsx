@@ -1,5 +1,5 @@
 import {Box, Text} from 'ink';
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
 	TOKEN_THRESHOLD_CRITICAL_PERCENT,
 	TOKEN_THRESHOLD_WARNING_PERCENT,
@@ -74,6 +74,41 @@ function getContextColor(
 	if (percent >= TOKEN_THRESHOLD_CRITICAL_PERCENT) return colors.error;
 	if (percent >= TOKEN_THRESHOLD_WARNING_PERCENT) return colors.warning;
 	return colors.secondary;
+}
+
+/** What comes before the words in a label, such as a pause sign. */
+const ICON_REGEX = /^[^\p{L}\p{N}]+/u;
+
+/** Long enough for terminals that limit how often they announce something. */
+const ANNOUNCEMENT_MS = 2000;
+
+/**
+ * Has screen readers say what changed in the bar, on terminals that support
+ * OSC 508. If the bar itself were a live region, all of it would be said when it
+ * appears, before the message field, and again whenever any part changed. How
+ * full the context is changes with every reply, so that is left for exploring.
+ */
+function ChangeAnnouncement({parts}: {parts: Record<string, string>}) {
+	const [said, setSaid] = useState('');
+	const before = useRef(parts);
+	const now = JSON.stringify(parts);
+
+	useEffect(() => {
+		const latest: Record<string, string> = JSON.parse(now);
+		const changed = Object.keys(latest)
+			.filter(key => latest[key] && latest[key] !== before.current[key])
+			.map(key => latest[key].replace(ICON_REGEX, ''));
+		before.current = latest;
+		if (changed.length > 0) setSaid(changed.join(', '));
+	}, [now]);
+
+	useEffect(() => {
+		if (!said) return;
+		const timer = setTimeout(() => setSaid(''), ANNOUNCEMENT_MS);
+		return () => clearTimeout(timer);
+	}, [said]);
+
+	return said ? <Box aria-role="status" aria-valuetext={said} /> : null;
 }
 
 /**
@@ -354,99 +389,111 @@ export const StatusBar = React.memo(
 		})();
 
 		return (
-			<Box aria-role="status">
-				<Text
-					color={
-						developmentMode === 'normal'
-							? colors.secondary
-							: developmentMode === 'yolo'
-								? colors.error
-								: developmentMode === 'auto-accept' ||
-										developmentMode === 'headless'
-									? colors.info
-									: colors.warning
-					}
-				>
-					<Text bold>{modeLabel}</Text>
-					{showShiftHint && <Text> (Shift+Tab to cycle)</Text>}
-				</Text>
-				{sessionLabel && (
-					<>
-						<Text color={colors.secondary}> · </Text>
-						<Text color={colors.primary}>{sessionLabel}</Text>
-					</>
-				)}
-				{tuneLabel && (
-					<>
-						<Text color={colors.secondary}> · </Text>
-						<Text color={colors.info}>{tuneLabel}</Text>
-					</>
-				)}
-				{taskLabel && (
-					<>
-						<Text color={colors.secondary}> · </Text>
-						<Text
-							color={taskInfo?.hasUnread ? colors.warning : colors.secondary}
-						>
-							{taskLabel}
-						</Text>
-					</>
-				)}
-				{jobsLabel && (
-					<>
-						<Text color={colors.secondary}> · </Text>
-						<Text color={colors.info}>{jobsLabel}</Text>
-					</>
-				)}
-				{/* Hidden from screen readers, which would say the whole bar each
-				    time this comes and goes, over the reply. */}
-				{showSaving && (
-					<>
-						<Text color={colors.secondary} aria-hidden>
-							{' · '}
-						</Text>
-						<Text color={colors.info} italic aria-hidden>
-							saving
-						</Text>
-					</>
-				)}
-				{contextPercentUsed !== null && (
-					<>
-						<Text color={colors.secondary}> · </Text>
-						<Text color={getContextColor(contextPercentUsed, colors)}>
-							ctx: {ctxPrefix}
-							{contextPercentUsed}%
-						</Text>
-					</>
-				)}
-				{voice && (
-					<>
-						<Text color={colors.secondary}> · </Text>
-						<Text
-							color={
-								voice.state === 'listening'
+			<>
+				<ChangeAnnouncement
+					parts={{
+						mode: DEVELOPMENT_MODE_LABELS[developmentMode],
+						session: sessionName ?? '',
+						tune: tuneLabel,
+						tasks: taskLabelBase,
+						jobs: jobsLabel,
+						voice: voice ? voiceStateLabel(voice.state) : '',
+					}}
+				/>
+				<Box aria-role="status" aria-live="off">
+					<Text
+						color={
+							developmentMode === 'normal'
+								? colors.secondary
+								: developmentMode === 'yolo'
 									? colors.error
-									: voice.state === 'processing'
-										? colors.warning
-										: voice.state === 'speaking'
-											? colors.success
-											: colors.secondary
-							}
-						>
-							{voiceStateLabel(voice.state)}
-						</Text>
-						{voiceHintLabel && (
-							<Text color={colors.secondary}>{voiceHintLabel}</Text>
-						)}
-					</>
-				)}
-				{editorLabel && (
-					<>
-						<Text color={colors.secondary}> · </Text>
-						<Text color={colors.info}>{editorLabel}</Text>
-					</>
-				)}
-			</Box>
+									: developmentMode === 'auto-accept' ||
+											developmentMode === 'headless'
+										? colors.info
+										: colors.warning
+						}
+					>
+						<Text bold>{modeLabel}</Text>
+						{showShiftHint && <Text> (Shift+Tab to cycle)</Text>}
+					</Text>
+					{sessionLabel && (
+						<>
+							<Text color={colors.secondary}> · </Text>
+							<Text color={colors.primary}>{sessionLabel}</Text>
+						</>
+					)}
+					{tuneLabel && (
+						<>
+							<Text color={colors.secondary}> · </Text>
+							<Text color={colors.info}>{tuneLabel}</Text>
+						</>
+					)}
+					{taskLabel && (
+						<>
+							<Text color={colors.secondary}> · </Text>
+							<Text
+								color={taskInfo?.hasUnread ? colors.warning : colors.secondary}
+							>
+								{taskLabel}
+							</Text>
+						</>
+					)}
+					{jobsLabel && (
+						<>
+							<Text color={colors.secondary}> · </Text>
+							<Text color={colors.info}>{jobsLabel}</Text>
+						</>
+					)}
+					{/* Hidden from screen readers, which would say the whole bar each
+				    time this comes and goes, over the reply. */}
+					{showSaving && (
+						<>
+							<Text color={colors.secondary} aria-hidden>
+								{' · '}
+							</Text>
+							<Text color={colors.info} italic aria-hidden>
+								saving
+							</Text>
+						</>
+					)}
+					{contextPercentUsed !== null && (
+						<>
+							<Text color={colors.secondary}> · </Text>
+							<Text color={getContextColor(contextPercentUsed, colors)}>
+								ctx: {ctxPrefix}
+								{contextPercentUsed}%
+							</Text>
+						</>
+					)}
+					{voice && (
+						<>
+							<Text color={colors.secondary}> · </Text>
+							<Text
+								color={
+									voice.state === 'listening'
+										? colors.error
+										: voice.state === 'processing'
+											? colors.warning
+											: voice.state === 'speaking'
+												? colors.success
+												: colors.secondary
+								}
+							>
+								{voiceStateLabel(voice.state)}
+							</Text>
+							{voiceHintLabel && (
+								<Text color={colors.secondary}>{voiceHintLabel}</Text>
+							)}
+						</>
+					)}
+					{editorLabel && (
+						<>
+							<Text color={colors.secondary}> · </Text>
+							<Text color={colors.info}>{editorLabel}</Text>
+						</>
+					)}
+				</Box>
+			</>
 		);
 	},
 );
