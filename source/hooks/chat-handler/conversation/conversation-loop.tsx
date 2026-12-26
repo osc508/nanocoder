@@ -94,6 +94,8 @@ interface ProcessAssistantResponseParams {
 	setIsGenerating: (generating: boolean) => void;
 	setStreamingReasoning: (content: string) => void;
 	setStreamingContent: (content: string) => void;
+	/** Called with each finished reply, for screen readers to say. */
+	onReply?: (reply: {text: string}) => void;
 	setTokenCount: (count: number) => void;
 	setMessages: (messages: Message[]) => void;
 	addToChatQueue: (component: React.ReactNode) => void;
@@ -189,6 +191,7 @@ export const processAssistantResponse = async (
 		setIsGenerating,
 		setStreamingReasoning,
 		setStreamingContent,
+		onReply,
 		setTokenCount,
 		setMessages,
 		addToChatQueue,
@@ -710,6 +713,7 @@ export const processAssistantResponse = async (
 							showUsageFooter={showUsageFooter}
 						/>,
 					);
+					onReply?.({text: content});
 				}
 			},
 			partitionToolCalls: toolCalls =>

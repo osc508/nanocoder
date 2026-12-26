@@ -19,6 +19,7 @@ import {isExitKeyPress} from '@/app/utils/exit-keys';
 import AssistantReasoning from '@/components/assistant-reasoning';
 import {SuccessMessage, WarningMessage} from '@/components/message-box';
 import {setGlobalMessageQueue} from '@/components/message-queue';
+import {ReplyAnnouncement} from '@/components/reply-announcement';
 import SecurityDisclaimer from '@/components/security-disclaimer';
 import StreamingMessage from '@/components/streaming-message';
 import StreamingReasoning from '@/components/streaming-reasoning';
@@ -968,6 +969,7 @@ export default function App({
 						privacySessionMapRef: appState.privacySessionMapRef,
 					}}
 				>
+					<ReplyAnnouncement reply={chatHandler.latestReply} />
 					{appState.attachedAgentId ? (
 						<SubagentView
 							agentId={appState.attachedAgentId}

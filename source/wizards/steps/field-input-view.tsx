@@ -97,6 +97,7 @@ export function FieldInputView({
 					borderColor={colors.secondary}
 				>
 					<TextInput
+						label={currentField.prompt}
 						key={inputKey}
 						value={currentValue}
 						onChange={onChange}
@@ -112,6 +113,7 @@ export function FieldInputView({
 					borderColor={colors.secondary}
 				>
 					<TextInput
+						label={currentField.prompt}
 						key={inputKey}
 						value={currentValue}
 						onChange={onChange}

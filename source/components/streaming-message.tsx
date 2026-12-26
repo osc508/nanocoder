@@ -99,8 +99,13 @@ export default memo(function StreamingMessage({
 	const tokPerSec = elapsedSec > 0.1 ? (tokens / elapsedSec).toFixed(1) : '—';
 
 	return (
-		<>
-			<Box marginTop={1}>
+		<Box
+			flexDirection="column"
+			aria-role="group"
+			aria-label={model}
+			aria-state={{busy: true}}
+		>
+			<Box marginTop={1} aria-hidden>
 				<Text color={colors.info} bold>
 					<Spinner type="dots" /> {model}
 				</Text>
@@ -109,6 +114,6 @@ export default memo(function StreamingMessage({
 				</Text>
 			</Box>
 			<AssistantMessageBox truncated={truncated} text={displayText} />
-		</>
+		</Box>
 	);
 });

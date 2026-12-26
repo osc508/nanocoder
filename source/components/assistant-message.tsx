@@ -106,8 +106,8 @@ export default memo(function AssistantMessage({
 	}
 
 	return (
-		<>
-			<Box marginTop={1}>
+		<Box flexDirection="column" aria-role="group" aria-label={model}>
+			<Box marginTop={1} aria-hidden>
 				<Text color={colors.info} bold>
 					{model}:
 				</Text>
@@ -134,6 +134,6 @@ export default memo(function AssistantMessage({
 				// the footer off doesn't visually cram messages together.
 				<Box marginBottom={1} />
 			)}
-		</>
+		</Box>
 	);
 });

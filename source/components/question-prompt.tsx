@@ -126,6 +126,10 @@ export default function QuestionPrompt({
 	return (
 		<TitledBoxWithPreferences
 			title="Question"
+			aria-role="dialog"
+			accessibilityActions={{
+				dismiss: () => submitAnswer('User declined to answer'),
+			}}
 			width={boxWidth}
 			borderColor={colors.primary}
 			paddingX={2}
@@ -140,8 +144,11 @@ export default function QuestionPrompt({
 				{isFreeformMode ? (
 					<Box flexDirection="column">
 						<Box>
-							<Text color={colors.secondary}>{'> '}</Text>
+							<Text aria-hidden color={colors.secondary}>
+								{'> '}
+							</Text>
 							<TextInput
+								label="Answer"
 								value={freeformValue}
 								onChange={setFreeformValue}
 								onSubmit={handleFreeformSubmit}
@@ -154,7 +161,7 @@ export default function QuestionPrompt({
 						</Box>
 					</Box>
 				) : (
-					<Box flexDirection="column">
+					<Box flexDirection="column" aria-role="listbox" aria-label="Answers">
 						{items.map((item, index) => {
 							const isSelected = index === selectedIndex;
 							const isFreeform = item.value === FREEFORM_VALUE;
@@ -179,6 +186,18 @@ export default function QuestionPrompt({
 							return (
 								<Box
 									key={item.value}
+									aria-role="option"
+									aria-label={item.label}
+									aria-description={
+										[description, ...pros, ...cons]
+											.filter(Boolean)
+											.join('. ') || undefined
+									}
+									aria-state={{selected: isSelected}}
+									accessibilityActions={{
+										click: () => handleSelect(item),
+										focus: () => setSelectedIndex(index),
+									}}
 									flexDirection="column"
 									width={boxWidth}
 									marginBottom={1}

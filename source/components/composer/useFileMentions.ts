@@ -201,71 +201,63 @@ export function useFileMentions({
 	};
 
 	/**
-	 * Attach the highlighted entry in place of the mention under the caret.
+	 * Attach an entry of the list in place of the mention under the caret.
 	 * Resolves true when the input was replaced.
 	 */
+	const select = useCallback(
+		async (completion: MentionCompletion) => {
+			const mention = getCurrentFileMention(input, input.length);
+			if (!mention) {
+				return false;
+			}
+
+			// The original mention text (the @... part being replaced).
+			const mentionText = input.substring(mention.startIndex, mention.endIndex);
+
+			// An MCP resource and a filesystem file share this completion list and
+			// are resolved by different readers, told apart by the path prefix.
+			const decoded = decodeMCPResourcePath(completion.path);
+			const mcpClient = decoded ? getToolManager()?.getMCPClient() : undefined;
+			const result =
+				decoded && mcpClient
+					? await handleResourceMention(
+							mcpClient,
+							decoded.serverName,
+							decoded.uri,
+							completion.resourceName ?? decoded.uri,
+							currentState.displayValue,
+							currentState.placeholderContent,
+							mentionText,
+							mention.startIndex,
+						)
+					: await handleFileMention(
+							completion.path,
+							currentState.displayValue,
+							currentState.placeholderContent,
+							mentionText,
+							undefined,
+							mention.startIndex,
+						);
+
+			if (result) {
+				setInputState(result);
+				setIsActive(false);
+				setCompletions([]);
+				setSelectedIndex(0);
+				onInputReplaced();
+				return true;
+			}
+
+			return false;
+		},
+		[input, currentState, setInputState, onInputReplaced],
+	);
+
+	/** Attach the highlighted entry. Resolves true when the input was replaced. */
 	const selectCurrent = useCallback(async () => {
-		if (!isActive || completions.length === 0) {
-			return false;
-		}
-
-		const mention = getCurrentFileMention(input, input.length);
-		if (!mention) {
-			return false;
-		}
-
-		const selectedPath = completions[selectedIndex]?.path;
-		if (!selectedPath) {
-			return false;
-		}
-
-		// The original mention text (the @... part being replaced).
-		const mentionText = input.substring(mention.startIndex, mention.endIndex);
-
-		// An MCP resource and a filesystem file share this completion list and
-		// are resolved by different readers, told apart by the path prefix.
-		const decoded = decodeMCPResourcePath(selectedPath);
-		const mcpClient = decoded ? getToolManager()?.getMCPClient() : undefined;
-		const result =
-			decoded && mcpClient
-				? await handleResourceMention(
-						mcpClient,
-						decoded.serverName,
-						decoded.uri,
-						completions[selectedIndex]?.resourceName ?? decoded.uri,
-						currentState.displayValue,
-						currentState.placeholderContent,
-						mentionText,
-						mention.startIndex,
-					)
-				: await handleFileMention(
-						selectedPath,
-						currentState.displayValue,
-						currentState.placeholderContent,
-						mentionText,
-						undefined,
-						mention.startIndex,
-					);
-
-		if (result) {
-			setInputState(result);
-			setIsActive(false);
-			setCompletions([]);
-			setSelectedIndex(0);
-			onInputReplaced();
-			return true;
-		}
-
-		return false;
-	}, [
-		isActive,
-		completions,
-		selectedIndex,
-		input,
-		currentState,
-		setInputState,
-		onInputReplaced,
-	]);
+		const completion = isActive ? completions[selectedIndex] : undefined;
+		return completion ? select(completion) : false;
+	}, [isActive, completions, selectedIndex, select]);
 
 	return {
 		isActive,
@@ -273,6 +265,7 @@ export function useFileMentions({
 		selectedIndex,
 		dismiss,
 		moveSelection,
+		select,
 		selectCurrent,
 	};
 }

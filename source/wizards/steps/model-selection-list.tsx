@@ -36,6 +36,9 @@ export function ModelSelectionList({
 	const [selectedIndex, setSelectedIndex] = useState(0);
 	const [searchMode, setSearchMode] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');
+	// The user went to the highlighted model while searching, so it has the semantic
+	// focus until they are back at the search: VoiceOver only leaves it then.
+	const [isModelVisited, setIsModelVisited] = useState(false);
 
 	const filteredModels = useMemo(() => {
 		const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -73,6 +76,7 @@ export function ModelSelectionList({
 	};
 
 	usePaste(text => {
+		setIsModelVisited(false);
 		setSearchQuery(prev => prev + text.replace(/\s+/g, ' ').trim());
 		setSelectedIndex(0);
 	}, searchMode);
@@ -95,6 +99,12 @@ export function ModelSelectionList({
 		}
 
 		if (searchMode) {
+			if (key.upArrow || key.downArrow || key.pageUp || key.pageDown) {
+				setIsModelVisited(true);
+			} else if (!key.return && input !== ' ') {
+				setIsModelVisited(false);
+			}
+
 			if (key.backspace || key.delete) {
 				setSearchQuery(prev => {
 					const nextQuery = prev.slice(0, -1);
@@ -133,6 +143,7 @@ export function ModelSelectionList({
 			toggleHighlightedModel();
 		} else if (input === '/') {
 			setSearchMode(true);
+			setIsModelVisited(false);
 			setSelectedIndex(0);
 		} else if (input === 'a') {
 			onSelectAll();
@@ -165,7 +176,25 @@ export function ModelSelectionList({
 			</Box>
 
 			{searchMode && (
-				<Box marginBottom={1}>
+				<Box
+					marginBottom={1}
+					aria-role="combobox"
+					aria-label="Search models"
+					aria-valuetext={searchQuery}
+					aria-state={{expanded: visibleModels.length > 0}}
+					accessibilityFocused={!isModelVisited}
+					accessibilitySelection={{
+						anchor: searchQuery.length,
+						focus: searchQuery.length,
+					}}
+					accessibilityActions={{
+						setValue: value => {
+							setIsModelVisited(false);
+							setSearchQuery(value);
+							setSelectedIndex(0);
+						},
+					}}
+				>
 					<Text color={colors.primary}>
 						Search models: <Text bold>{searchQuery || '_'}</Text>
 					</Text>
@@ -182,18 +211,39 @@ export function ModelSelectionList({
 						const actualIndex = scrollStart + index;
 						const isHighlighted = actualIndex === highlightedIndex;
 						const isSelected = selectedIds.has(model.id);
+						const name =
+							model.name === model.id
+								? model.id
+								: `${model.name} — ${model.id}`;
 						return (
-							<Text
+							<Box
 								key={model.id}
-								wrap="truncate-end"
-								color={isHighlighted ? colors.primary : colors.text}
-								bold={isHighlighted}
+								aria-role="checkbox"
+								aria-label={name}
+								aria-state={{checked: isSelected}}
+								aria-posinset={actualIndex + 1}
+								aria-setsize={filteredModels.length}
+								accessibilityFocused={
+									isHighlighted && (!searchMode || isModelVisited)
+								}
+								accessibilityActive={isHighlighted && searchMode}
+								accessibilityActions={{
+									click: () => onToggle(model.id),
+									focus: () => {
+										setIsModelVisited(true);
+										setSelectedIndex(actualIndex);
+									},
+								}}
 							>
-								{isHighlighted ? '❯' : ' '} {isSelected ? '[✓]' : '[ ]'}{' '}
-								{model.name === model.id
-									? model.id
-									: `${model.name} — ${model.id}`}
-							</Text>
+								<Text
+									wrap="truncate-end"
+									color={isHighlighted ? colors.primary : colors.text}
+									bold={isHighlighted}
+								>
+									{isHighlighted ? '❯' : ' '} {isSelected ? '[✓]' : '[ ]'}{' '}
+									{name}
+								</Text>
+							</Box>
 						);
 					})
 				)}

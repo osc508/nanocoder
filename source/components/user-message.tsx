@@ -92,8 +92,13 @@ export default memo(function UserMessage({
 	const lines = displayMessage.split('\n');
 
 	return (
-		<Box flexDirection="column" marginBottom={1}>
-			<Text color={colors.primary} bold>
+		<Box
+			flexDirection="column"
+			marginBottom={1}
+			aria-role="group"
+			aria-label="You"
+		>
+			<Text color={colors.primary} bold aria-hidden>
 				You:
 			</Text>
 			<Box flexDirection="column" marginLeft={2}>

@@ -290,6 +290,7 @@ export function useCommandCompletions({
 		suppressNextAutoShow,
 		handleTab,
 		completeOnEnter,
+		completeTo,
 		moveSelection,
 	};
 }

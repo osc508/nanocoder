@@ -173,7 +173,7 @@ export function StyledSelectInput<V, I extends Item<V> = Item<V>>({
 	const activeIndex = Math.min(selectedIndex, lastIndex);
 
 	return (
-		<Box flexDirection="column">
+		<Box flexDirection="column" aria-role="listbox">
 			{visibleItems.map((item, index) => {
 				const isSelected = index === activeIndex;
 				const itemKey =
@@ -183,11 +183,26 @@ export function StyledSelectInput<V, I extends Item<V> = Item<V>>({
 						: String(item.value));
 
 				return (
-					<Box key={itemKey}>
+					<Box
+						key={itemKey}
+						aria-role="option"
+						aria-label={CustomItem ? undefined : item.label}
+						aria-state={{selected: isSelected, disabled: !isFocused}}
+						aria-posinset={items.indexOf(item) + 1}
+						aria-setsize={items.length}
+						accessibilityActions={{
+							click: () => onSelect?.(item),
+							focus() {
+								selectedIndexRef.current = index;
+								setSelectedIndex(index);
+								onHighlight?.(item);
+							},
+						}}
+					>
 						{/* Fixed-width indicator: Ink trims a trailing space only on rows
 						    that overflow, which left truncated rows a column left of short
 						    ones. */}
-						<Box minWidth={2}>
+						<Box minWidth={2} aria-hidden>
 							<Text color={isSelected ? colors.primary : colors.text}>
 								{isSelected ? '>' : ' '}
 							</Text>

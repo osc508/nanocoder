@@ -28,6 +28,14 @@ const NUM_MIN: Record<string, number> = {
 	retentionDays: 1,
 };
 
+const FIELD_LABELS: Record<string, string> = {
+	saveInterval: 'Save interval in milliseconds',
+	maxSessions: 'Max sessions',
+	maxMessages: 'Max messages',
+	retentionDays: 'Retention days',
+	directory: 'Directory',
+};
+
 /**
  * Session save/retention settings.
  * Each change persists atomically and directly — no keep/discard prompt.
@@ -129,6 +137,7 @@ export function SettingsSessionsPanel({
 					<Text color={colors.secondary}>Edit {editField}:</Text>
 					<Box marginY={1} borderStyle="round" borderColor={colors.secondary}>
 						<TextInput
+							label={FIELD_LABELS[editField]}
 							value={editValue}
 							onChange={setEditValue}
 							onSubmit={submit}

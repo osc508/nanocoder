@@ -1037,6 +1037,13 @@ export interface UserPreferences {
 	 */
 	kittyKeyboardMode?: 'auto' | 'enabled' | 'disabled';
 	/**
+	 * Whether to describe the TUI to terminals that support the Semantic Tree
+	 * Protocol (OSC 508), for screen readers and agents. true (default): ask the
+	 * terminal at startup, and describe the TUI if it supports the protocol and
+	 * something reads it. false: write no protocol bytes at all.
+	 */
+	semanticTree?: boolean;
+	/**
 	 * "Boring" output mode. false (default): playful touches stay, e.g. the
 	 * "Worked for a plucky 12s." completion note. true: progress text is
 	 * strictly functional and the system prompt gains a section telling the

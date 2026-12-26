@@ -126,6 +126,7 @@ export function SettingsAutoCompactPanel({
 					</Text>
 					<Box marginY={1} borderStyle="round" borderColor={colors.secondary}>
 						<TextInput
+							label="Threshold %"
 							value={editValue}
 							onChange={setEditValue}
 							onSubmit={submitThreshold}

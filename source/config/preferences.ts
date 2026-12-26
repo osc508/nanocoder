@@ -345,6 +345,7 @@ const BOOLEAN_PREFERENCE_DEFAULTS = {
 	alternateScreen: true,
 	mouseReporting: true,
 	professionalTone: false,
+	semanticTree: true,
 } as const satisfies Partial<Record<keyof UserPreferences, boolean>>;
 
 type BooleanPreference = keyof typeof BOOLEAN_PREFERENCE_DEFAULTS;
@@ -486,6 +487,15 @@ export function updateAlternateScreen(value: boolean): void {
  */
 export function getMouseReporting(): boolean {
 	return getBooleanPreference('mouseReporting');
+}
+
+/**
+ * Whether to describe the TUI to terminals that support OSC 508, which gives
+ * assistive technology such as screen readers access to a semantic tree
+ * representation of the UI instead of a grid of characters. Default true.
+ */
+export function getSemanticTree(): boolean {
+	return getBooleanPreference('semanticTree');
 }
 
 /**

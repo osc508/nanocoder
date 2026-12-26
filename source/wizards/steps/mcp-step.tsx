@@ -672,6 +672,7 @@ export function McpStep({
 						borderColor={colors.secondary}
 					>
 						<TextInput
+							label={currentField.prompt}
 							key={inputKey}
 							value={currentValue}
 							onChange={setCurrentValue}
@@ -686,6 +687,7 @@ export function McpStep({
 						borderColor={colors.secondary}
 					>
 						<TextInput
+							label={currentField.prompt}
 							key={inputKey}
 							value={currentValue}
 							onChange={setCurrentValue}
